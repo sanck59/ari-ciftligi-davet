@@ -25,9 +25,16 @@
                   text-decoration:none; cursor:pointer; margin-top:10px; font-family:inherit; }
   .ana { background:var(--amber); color:var(--dark); }
   .ikinci { background:transparent; color:var(--cream); border:1px solid var(--line); }
+  a.btn.kilit { opacity:.6; pointer-events:none; }
   ol { text-align:left; color:var(--cream); padding-left:22px; margin:8px 0 0; line-height:1.6; font-size:15px; }
   ol b { color:var(--amber); }
-  .not { color:var(--muted); font-size:12.5px; margin-top:18px; line-height:1.5; }
+  .not { color:var(--muted); font-size:12.5px; margin-top:18px; line-height:1.6; }
+  .ipucu { color:var(--muted); font-size:13px; margin:10px 4px 0; line-height:1.5; }
+  .ipucu b { color:var(--cream); }
+  .uyari { background:#3a1c1c; border:1px solid #7a2f2f; color:#ffd9c9; border-radius:14px;
+           padding:12px 14px; font-size:14px; margin-bottom:14px; text-align:left; line-height:1.5; }
+  .mini { display:inline-block; width:auto; background:none; border:0; color:var(--amber);
+          font-family:inherit; font-size:13px; text-decoration:underline; margin-top:8px; padding:6px; }
   .gizli { display:none !important; }
 </style>
 </head>
@@ -37,25 +44,36 @@
   <h1>Arı Çiftliği</h1>
   <p class="alt">Sesli odalar, hediyeler, çiftlik oyunu</p>
 
+  <div class="uyari gizli" id="yokUyari">
+    Uygulama bu telefonda yüklü görünmüyor. Önce <b>1. adımı</b> yap: indir ve kur.
+  </div>
+
   <div class="kutu" id="kodKutu">
     <div class="etiket">Davet kodun</div>
     <div class="kod" id="kod"></div>
     <button class="ikinci" id="kopyala">Kodu kopyala</button>
   </div>
 
-  <a class="btn ana" id="ac" href="#">Uygulamayı aç</a>
-  <a class="btn ikinci" id="indir" href="#">Uygulamayı indir (Android)</a>
+  <a class="btn ana" id="indir" href="#" rel="noopener">1) Uygulamayı indir ve kur (312 MB)</a>
+  <a class="btn ikinci" id="ac" href="#">2) Uygulamayı aç</a>
+  <p class="ipucu" id="durum">İndirme birkaç dakika sürer. <b>Bitene kadar düğmeye tekrar dokunmayın</b> — her dokunuş yeni bir 312 MB indirme başlatır.</p>
+  <button class="mini gizli" id="tekrar">İndirmeyi yeniden başlat</button>
 
   <div class="kutu" style="margin-top:18px; text-align:left;">
     <div class="etiket" style="text-align:center; margin-bottom:6px;">Nasıl katılırım?</div>
     <ol>
-      <li><b>Uygulamayı indir</b> ve kur. Telefon izin isterse "Bu kaynaktan yükle"ye izin ver.</li>
+      <li><b>1) Uygulamayı indir</b> ve kur. Telefon izin isterse "Bu kaynaktan yükle"ye izin ver. Dosya büyük (312 MB), Wi-Fi ile indir.</li>
+      <li>Kurulum bitince <b>2) Uygulamayı aç</b>'a dokun ya da telefondaki <b>Arı Çiftliği</b> simgesine dokun.</li>
       <li><b>Google ile giriş yap</b> ve bir takma ad seç.</li>
-      <li>Kişisel panelde <b>Davet kodu gir</b>'e dokun ve kodunu yaz.</li>
+      <li>Kişisel panelde <b>Davet kodu gir</b>'e dokun ve yukarıdaki kodu yaz.</li>
     </ol>
   </div>
 
-  <p class="not">Şu an yalnızca Android telefonlarda çalışır. Kurulum sırasında Play Protect uyarısı çıkarsa "Yine de yükle" de.</p>
+  <p class="not">
+    İndirilenler listesinde aynı dosyadan birden fazla varsa fazlalarını iptal edin; yalnızca biri gerekir.<br>
+    WhatsApp veya Instagram içinden açtıysanız, sağ üstteki ⋯ menüsünden <b>Tarayıcıda aç</b>'ı seçin.<br>
+    Kurulumda Play Protect uyarısı çıkarsa "Yine de yükle" de. Şu an yalnızca Android telefonlarda çalışır.
+  </p>
 </main>
 
 <script>
@@ -72,8 +90,14 @@
     kutu.className += ' gizli';
   }
 
+  if (params.get('yok')) {
+    document.getElementById('yokUyari').className = 'uyari';
+  }
+
   var indir = document.getElementById('indir');
   var ac = document.getElementById('ac');
+  var durum = document.getElementById('durum');
+  var tekrar = document.getElementById('tekrar');
   var indirmeVar = APK_URL.indexOf('http') === 0;
 
   if (indirmeVar) {
@@ -82,11 +106,49 @@
     indir.className += ' gizli';
   }
 
-  // Uygulama kuruluysa açar, değilse indirme adresine yönlendirir
-  var hedef = 'intent://davet' + (kod ? '?kod=' + kod : '') +
+  // Aynı dosyanın üst üste 5 kez indirilmesini engelle
+  var ANAHTAR = 'ari_indirme_basladi';
+  var KILIT_SURESI = 20 * 60 * 1000;
+
+  function oncekiZaman() {
+    try { return Number(localStorage.getItem(ANAHTAR) || 0); } catch (e) { return 0; }
+  }
+
+  function kilitle() {
+    indir.className = 'btn ana kilit';
+    indir.textContent = 'İndiriliyor… (bitmesini bekle)';
+    durum.innerHTML = 'İndirme başladı. Bitene kadar bu düğmeye dokunmayın. Bittiğinde bildirim gelir; sonra <b>2) Uygulamayı aç</b>.';
+    tekrar.className = 'mini';
+    try { localStorage.setItem(ANAHTAR, String(Date.now())); } catch (e) {}
+  }
+
+  function serbest() {
+    indir.className = 'btn ana';
+    indir.textContent = '1) Uygulamayı indir ve kur (312 MB)';
+    tekrar.className = 'mini gizli';
+  }
+
+  var baslangic = oncekiZaman();
+  if (baslangic && Date.now() - baslangic < KILIT_SURESI) kilitle();
+
+  indir.addEventListener('click', function (e) {
+    if (indir.className.indexOf('kilit') >= 0) { e.preventDefault(); return; }
+    kilitle();
+  });
+
+  tekrar.addEventListener('click', function (e) {
+    e.preventDefault();
+    try { localStorage.removeItem(ANAHTAR); } catch (e) {}
+    serbest();
+    durum.innerHTML = 'Düğmeye dokunduğunuzda indirme yeniden başlar.';
+  });
+
+  // Uygulama kuruluysa açar. Kurulu değilse sayfaya döner (indirme başlatmaz).
+  var geriDonus = location.origin + location.pathname +
+    '?' + (kod ? 'kod=' + kod + '&' : '') + 'yok=1';
+  ac.href = 'intent://davet' + (kod ? '?kod=' + kod : '') +
     '#Intent;scheme=ariciftligi;package=com.ariciftligi.app;' +
-    (indirmeVar ? 'S.browser_fallback_url=' + encodeURIComponent(APK_URL) + ';' : '') + 'end';
-  ac.href = hedef;
+    (indirmeVar ? 'S.browser_fallback_url=' + encodeURIComponent(geriDonus) + ';' : '') + 'end';
 
   document.getElementById('kopyala').addEventListener('click', function () {
     var b = this;
