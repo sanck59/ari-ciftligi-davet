@@ -26,8 +26,10 @@
   .ana { background:var(--amber); color:var(--dark); }
   .ikinci { background:transparent; color:var(--cream); border:1px solid var(--line); }
   a.btn.kilit { opacity:.6; pointer-events:none; }
-  ol { text-align:left; color:var(--cream); padding-left:22px; margin:8px 0 0; line-height:1.6; font-size:15px; }
-  ol b { color:var(--amber); }
+  ol, ul { text-align:left; color:var(--cream); padding-left:22px; margin:8px 0 0; line-height:1.6; font-size:15px; }
+  ol b, ul b { color:var(--amber); }
+  .adimlar li { margin-bottom:12px; }
+  .adimlar li:last-child { margin-bottom:0; }
   .not { color:var(--muted); font-size:12.5px; margin-top:18px; line-height:1.6; }
   .ipucu { color:var(--muted); font-size:13px; margin:10px 4px 0; line-height:1.5; }
   .ipucu b { color:var(--cream); }
@@ -35,6 +37,15 @@
            padding:12px 14px; font-size:14px; margin-bottom:14px; text-align:left; line-height:1.5; }
   .mini { display:inline-block; width:auto; background:none; border:0; color:var(--amber);
           font-family:inherit; font-size:13px; text-decoration:underline; margin-top:8px; padding:6px; }
+  .kurulum { border-color:#5a4620; background:#2b2113; text-align:left; }
+  .kurulum .etiket { display:block; text-align:center; color:var(--amber); font-size:14px; margin-bottom:8px; }
+  .kisaNot { color:var(--muted); font-size:13px; line-height:1.55; margin:0 0 10px; }
+  .kisaNot b { color:var(--cream); }
+  details { border-top:1px solid var(--line); padding:10px 0 2px; font-size:14px; text-align:left; }
+  details:first-of-type { border-top:0; }
+  summary { cursor:pointer; font-weight:700; line-height:1.45; }
+  details p { color:var(--muted); font-size:13.5px; line-height:1.6; margin:8px 0 0; }
+  details p b { color:var(--cream); }
   .gizli { display:none !important; }
 </style>
 </head>
@@ -45,7 +56,8 @@
   <p class="alt">Sesli odalar, hediyeler, çiftlik oyunu</p>
 
   <div class="uyari gizli" id="yokUyari">
-    Uygulama bu telefonda yüklü görünmüyor. Önce <b>1. adımı</b> yap: indir ve kur.
+    Uygulama bu telefonda <b>kurulu değil</b>. "İndir" demek tek başına yetmez: indirdikten sonra dosyayı
+    <b>kurman</b> gerekir. <a href="#kurulum" style="color:#ffd9c9;">Kurulum adımları</a>
   </div>
 
   <div class="kutu" id="kodKutu">
@@ -54,25 +66,94 @@
     <button class="ikinci" id="kopyala">Kodu kopyala</button>
   </div>
 
-  <a class="btn ana" id="indir" href="#" rel="noopener">1) Uygulamayı indir ve kur (312 MB)</a>
-  <a class="btn ikinci" id="ac" href="#">2) Uygulamayı aç</a>
+  <a class="btn ana" id="indir" href="#" rel="noopener">1) Uygulamayı indir (312 MB)</a>
   <p class="ipucu" id="durum">İndirme birkaç dakika sürer. <b>Bitene kadar düğmeye tekrar dokunmayın</b> — her dokunuş yeni bir 312 MB indirme başlatır.</p>
   <button class="mini gizli" id="tekrar">İndirmeyi yeniden başlat</button>
 
+  <div class="kutu kurulum" id="kurulum">
+    <span class="etiket">İndirdikten sonra: kurma</span>
+    <p class="kisaNot">
+      Dosya inince <b>kendiliğinden kurulmaz</b>, ana ekrana simge de düşmez. Şu 4 adımı yap:
+    </p>
+    <ol class="adimlar">
+      <li>
+        <b>İnen dosyayı aç.</b> Ekranın en üstünden aşağı çek (bildirimler) → <b>“application-…apk indirildi”</b> yazısına dokun.<br>
+        Bildirim yoksa: <b>Dosyalar</b> ya da <b>İndirilenler</b> uygulamasını aç → listenin en üstündeki
+        <b>application-…apk</b> dosyasına dokun.
+      </li>
+      <li>
+        Telefon <b>“Bu kaynaktan uygulama yüklemeye izin ver”</b> derse: <b>Ayarlar</b>'a dokun → izni ver → geri dön.
+        (Bu, sadece Chrome'dan yapılan kurulumlar için bir güvenlik ayarıdır.)
+      </li>
+      <li><b>Yükle</b>'ye dokun. “Play Protect” uyarısı çıkarsa <b>Yine de yükle</b>'yi seç.</li>
+      <li><b>Aç</b>'a dokun. Artık ana ekranda <b>Arı Çiftliği</b> simgesi olur; bir daha indirmen gerekmez.</li>
+    </ol>
+    <p class="kisaNot" style="margin-top:12px; margin-bottom:0;">
+      Dosyanın adı <b>application-26672085-…apk</b> gibi görünür, bu normaldir. Aynı dosyadan birden fazla indiyse
+      yalnızca birini kur, diğerlerini silebilirsin.
+    </p>
+  </div>
+
+  <a class="btn ikinci" id="ac" href="#">2) Uygulamayı aç</a>
+  <p class="ipucu">Bu düğme yalnızca uygulama <b>kurulduktan sonra</b> çalışır.</p>
+
   <div class="kutu" style="margin-top:18px; text-align:left;">
-    <div class="etiket" style="text-align:center; margin-bottom:6px;">Nasıl katılırım?</div>
+    <div class="etiket" style="text-align:center; margin-bottom:6px;">Bir şey ters gittiyse</div>
+    <details>
+      <summary>İndirdim ama kurulum ekranı hiç gelmedi</summary>
+      <p>
+        Dosya inmiş ama açılmamış demektir. Telefonda <b>Dosyalar</b> → <b>İndirilenler</b> klasörünü aç,
+        en üstteki <b>application-….apk</b> dosyasına dokun. Açılmıyorsa dosyanın yanındaki ⋮ menüsünden
+        “Birlikte aç” → “Paket yükleyici”yi seç.
+      </p>
+    </details>
+    <details>
+      <summary>“Güvenli olmayan dosya” / “izin verilmedi” diyor</summary>
+      <p>
+        <b>Ayarlar</b> → <b>Uygulamalar</b> → <b>Chrome</b> → <b>Bilinmeyen uygulamaları yükle</b> (bazı telefonlarda
+        “Özel uygulama erişimi”) → izni <b>aç</b>. Sonra dosyaya tekrar dokunup <b>Yükle</b> de.
+      </p>
+    </details>
+    <details>
+      <summary>“Uygulamayı aç” diyorum, tekrar indirmeye gönderiyor</summary>
+      <p>
+        Bu, uygulamanın o telefonda <b>henüz kurulmadığı</b> anlamına gelir. İndirme düğmesine tekrar basmak
+        sorunu çözmez; yukarıdaki <a href="#kurulum" style="color:var(--amber);">kurulum adımlarını</a> yap.
+        Kurulum bittikten sonra “Uygulamayı aç” çalışır.
+      </p>
+    </details>
+    <details>
+      <summary>WhatsApp / Instagram içinden açtım, tuhaflık var</summary>
+      <p>
+        Bu uygulamaların içindeki tarayıcı indirmeyi engelleyebilir. Sağ üstteki <b>⋯</b> menüsünden
+        <b>Tarayıcıda aç</b> (veya “Chrome'da aç”) seç, sonra düğmeye dokun.
+      </p>
+    </details>
+    <details>
+      <summary>İndirme çok yavaş / “yer yok” diyor</summary>
+      <p>
+        Dosya 312 MB. Wi-Fi'ye bağlan ve telefonun en az 1 GB boş alanı olsun. İndirme yarıda kalırsa
+        sayfadaki “İndirmeyi yeniden başlat” bağlantısını kullan.
+      </p>
+    </details>
+    <details>
+      <summary>iPhone'da açılıyor</summary>
+      <p>Uygulama şu an yalnızca Android telefonlarda çalışıyor.</p>
+    </details>
+  </div>
+
+  <div class="kutu" style="text-align:left;">
+    <div class="etiket" style="text-align:center; margin-bottom:6px;">Kurulumdan sonra</div>
     <ol>
-      <li><b>1) Uygulamayı indir</b> ve kur. Telefon izin isterse "Bu kaynaktan yükle"ye izin ver. Dosya büyük (312 MB), Wi-Fi ile indir.</li>
-      <li>Kurulum bitince <b>2) Uygulamayı aç</b>'a dokun ya da telefondaki <b>Arı Çiftliği</b> simgesine dokun.</li>
       <li><b>Google ile giriş yap</b> ve bir takma ad seç.</li>
       <li>Kişisel panelde <b>Davet kodu gir</b>'e dokun ve yukarıdaki kodu yaz.</li>
     </ol>
   </div>
 
   <p class="not">
-    İndirilenler listesinde aynı dosyadan birden fazla varsa fazlalarını iptal edin; yalnızca biri gerekir.<br>
-    WhatsApp veya Instagram içinden açtıysanız, sağ üstteki ⋯ menüsünden <b>Tarayıcıda aç</b>'ı seçin.<br>
-    Kurulumda Play Protect uyarısı çıkarsa "Yine de yükle" de. Şu an yalnızca Android telefonlarda çalışır.
+    Yedek indirme adresi:
+    <a id="yedek" href="#" style="color:var(--muted); word-break:break-all;">doğrudan APK bağlantısı</a><br>
+    İndirme bağlantısı 17 Aralık 2026'ya kadar geçerli.
   </p>
 </main>
 
@@ -102,11 +183,12 @@
 
   if (indirmeVar) {
     indir.href = APK_URL;
+    document.getElementById('yedek').href = APK_URL;
   } else {
     indir.className += ' gizli';
   }
 
-  // Aynı dosyanın üst üste 5 kez indirilmesini engelle
+  // Aynı dosyanın üst üste defalarca indirilmesini engelle
   var ANAHTAR = 'ari_indirme_basladi';
   var KILIT_SURESI = 20 * 60 * 1000;
 
@@ -117,14 +199,14 @@
   function kilitle() {
     indir.className = 'btn ana kilit';
     indir.textContent = 'İndiriliyor… (bitmesini bekle)';
-    durum.innerHTML = 'İndirme başladı. Bitene kadar bu düğmeye dokunmayın. Bittiğinde bildirim gelir; sonra <b>2) Uygulamayı aç</b>.';
+    durum.innerHTML = 'İndirme başladı. Bitene kadar bu düğmeye dokunmayın. İnince yukarıdaki <b>kurulum adımlarını</b> yap.';
     tekrar.className = 'mini';
     try { localStorage.setItem(ANAHTAR, String(Date.now())); } catch (e) {}
   }
 
   function serbest() {
     indir.className = 'btn ana';
-    indir.textContent = '1) Uygulamayı indir ve kur (312 MB)';
+    indir.textContent = '1) Uygulamayı indir (312 MB)';
     tekrar.className = 'mini gizli';
   }
 
